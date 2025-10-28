@@ -5,20 +5,21 @@ import os
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET", "dev-secret")
-import os
 
-app.config["MONGO_URI"] = os.environ.get(
-    "MONGO_URI",
-    "mongodb+srv://<usuario>:<contraseña>@<cluster>.mongodb.net/escuela"
-)
+# ---------------------------------------------------------
+# 🔹 CONEXIÓN A MONGODB ATLAS
+# ---------------------------------------------------------
+# Usuario: Escuela
+# Contraseña: 6WvI57hqIhemZKfe
+MONGO_URI = "mongodb+srv://Escuela:6WvI57hqIhemZKfe@cluster0.hkgf2k1.mongodb.net/escuela?retryWrites=true&w=majority"
 
-
-# Conexión MongoDB (usa variable de entorno o local)
-MONGO_URI = os.environ.get("MONGO_URI", "mongodb+srv://<usuario>:<contraseña>@<cluster>.mongodb.net/escuela")
+# Conexión al cluster
 client = MongoClient(MONGO_URI)
 db = client.get_default_database()
 
-# Helpers para convertir ObjectId a string
+# ---------------------------------------------------------
+# 🔹 FUNCIONES AUXILIARES
+# ---------------------------------------------------------
 def to_str_id(doc):
     if not doc:
         return None
@@ -28,10 +29,9 @@ def to_str_id(doc):
 def to_str_list(cursor):
     return [to_str_id(d) for d in cursor]
 
-# -------------------------------
-# RUTAS
-# -------------------------------
-
+# ---------------------------------------------------------
+# 🔹 RUTAS DE LA APLICACIÓN
+# ---------------------------------------------------------
 @app.route("/")
 def index():
     alumnos = to_str_list(db.alumnos.find().sort("nombre", 1))
@@ -46,7 +46,6 @@ def create_alumno():
         promedio = request.form.get("promedio", "").strip()
         correo = request.form.get("correo", "").strip()
 
-        # Validación del promedio
         try:
             promedio = float(promedio) if promedio else None
         except ValueError:
@@ -132,5 +131,8 @@ def delete_alumno(id):
         flash("Error al eliminar: " + str(e), "danger")
     return redirect(url_for("index"))
 
+# ---------------------------------------------------------
+# 🔹 INICIO DE LA APLICACIÓN
+# ---------------------------------------------------------
 if __name__ == "__main__":
     app.run(debug=True)
